@@ -1,13 +1,16 @@
 package es.ugr.dss.dssshop;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
-import java.util.Locale;
 
+import es.ugr.dss.dssshop.adapter.ProductAdapter;
 import es.ugr.dss.dssshop.api.ApiClient;
 import es.ugr.dss.dssshop.model.Product;
 import retrofit2.Call;
@@ -16,14 +19,18 @@ import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity {
 
-    private TextView txtProducts;
+    private RecyclerView recyclerProducts;
+    private TextView txtStatus;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        txtProducts = findViewById(R.id.txtProducts);
+        recyclerProducts = findViewById(R.id.recyclerProducts);
+        txtStatus = findViewById(R.id.txtStatus);
+
+        recyclerProducts.setLayoutManager(new LinearLayoutManager(this));
 
         loadProducts();
     }
@@ -36,32 +43,24 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(Call<List<Product>> call, Response<List<Product>> response) {
                         if (!response.isSuccessful()) {
-                            txtProducts.setText("HTTP error: " + response.code());
+                            txtStatus.setText("HTTP error: " + response.code());
                             return;
                         }
 
                         List<Product> products = response.body();
 
                         if (products == null || products.isEmpty()) {
-                            txtProducts.setText("No products found");
+                            txtStatus.setText("No products found");
                             return;
                         }
 
-                        StringBuilder result = new StringBuilder();
-                        result.append("PRODUCT CATALOG\n\n");
-
-                        for (Product p : products) {
-                            result.append(p.getName())
-                                    .append("\n")
-                                    .append(String.format(Locale.getDefault(), "%.2f EUR\n\n", p.getPrice()));
-                        }
-
-                        txtProducts.setText(result.toString());
+                        txtStatus.setVisibility(View.GONE);
+                        recyclerProducts.setAdapter(new ProductAdapter(products));
                     }
 
                     @Override
                     public void onFailure(Call<List<Product>> call, Throwable t) {
-                        txtProducts.setText("Connection error: " + t.getMessage());
+                        txtStatus.setText("Connection error: " + t.getMessage());
                     }
                 });
     }
