@@ -41,6 +41,10 @@ public class MainActivity extends AppCompatActivity {
         Button btnManageProducts = findViewById(R.id.btnManageProducts);
         btnManageProducts.setOnClickListener(v ->
                 startActivity(new Intent(this, AdminActivity.class)));
+
+        Button btnOpenMap = findViewById(R.id.btnOpenMap);
+        btnOpenMap.setOnClickListener(v ->
+                startActivity(new Intent(this, MapsActivity.class)));
     }
 
     @Override

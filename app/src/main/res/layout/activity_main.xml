@@ -36,6 +36,12 @@
             android:text="Manage Products" />
     </LinearLayout>
 
+    <Button
+        android:id="@+id/btnOpenMap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Warehouses Map" />
+
     <TextView
         android:id="@+id/txtStatus"
         android:layout_width="match_parent"
