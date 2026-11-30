@@ -14,6 +14,12 @@
         android:paddingTop="24dp"
         android:paddingBottom="8dp" />
 
+    <Button
+        android:id="@+id/btnViewCart"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="View Cart" />
+
     <TextView
         android:id="@+id/txtStatus"
         android:layout_width="match_parent"

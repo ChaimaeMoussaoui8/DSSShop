@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -14,6 +15,7 @@ import java.util.Locale;
 
 import es.ugr.dss.dssshop.R;
 import es.ugr.dss.dssshop.model.Product;
+import es.ugr.dss.dssshop.model.ShoppingCart;
 
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductViewHolder> {
 
@@ -36,6 +38,14 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
         Product p = products.get(position);
         holder.txtName.setText(p.getName());
         holder.txtPrice.setText(String.format(Locale.getDefault(), "%.2f EUR", p.getPrice()));
+
+        holder.btnAdd.setOnClickListener(v -> {
+            ShoppingCart cart = ShoppingCart.getInstance();
+            cart.add(p);
+            Toast.makeText(v.getContext(),
+                    p.getName() + " added to cart. Items: " + cart.getItemCount(),
+                    Toast.LENGTH_SHORT).show();
+        });
     }
 
     @Override
