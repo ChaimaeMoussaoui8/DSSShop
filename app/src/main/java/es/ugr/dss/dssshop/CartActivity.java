@@ -14,16 +14,26 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.json.JSONObject;
+
 import java.util.Locale;
 
 import es.ugr.dss.dssshop.adapter.CartAdapter;
+import es.ugr.dss.dssshop.api.ApiClient;
+import es.ugr.dss.dssshop.model.OrderRequest;
+import es.ugr.dss.dssshop.model.OrderResponse;
 import es.ugr.dss.dssshop.model.ShoppingCart;
+import okhttp3.Credentials;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class CartActivity extends AppCompatActivity {
 
     private RecyclerView recyclerCart;
     private TextView txtTotal;
     private TextView txtEmptyCart;
+    private Button btnCheckout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,9 +43,8 @@ public class CartActivity extends AppCompatActivity {
         recyclerCart = findViewById(R.id.recyclerCart);
         txtTotal = findViewById(R.id.txtTotal);
         txtEmptyCart = findViewById(R.id.txtEmptyCart);
-
+        btnCheckout = findViewById(R.id.btnCheckout);
         Button btnBack = findViewById(R.id.btnBackToCatalog);
-        Button btnCheckout = findViewById(R.id.btnCheckout);
 
         recyclerCart.setLayoutManager(new LinearLayoutManager(this));
 
@@ -88,8 +97,76 @@ public class CartActivity extends AppCompatActivity {
                         return;
                     }
 
-                    Toast.makeText(this, "Credentials entered", Toast.LENGTH_SHORT).show();
+                    sendOrder(username, password);
                 })
                 .show();
+    }
+
+    private void sendOrder(String username, String password) {
+        String authorization = Credentials.basic(username, password);
+        OrderRequest request = OrderRequest.fromCart(ShoppingCart.getInstance());
+
+        btnCheckout.setEnabled(false);
+
+        ApiClient.getOrderApi()
+                .createOrder(authorization, request)
+                .enqueue(new Callback<OrderResponse>() {
+
+                    @Override
+                    public void onResponse(Call<OrderResponse> call, Response<OrderResponse> response) {
+                        btnCheckout.setEnabled(true);
+
+                        if (response.isSuccessful() && response.body() != null) {
+                            OrderResponse order = response.body();
+                            ShoppingCart.getInstance().clear();
+                            refreshCart();
+                            showOrderConfirmed(order);
+                            return;
+                        }
+
+                        if (response.code() == 401) {
+                            showError("Invalid username or password");
+                        } else {
+                            showError("Order rejected (HTTP " + response.code() + "): "
+                                    + readErrorMessage(response));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<OrderResponse> call, Throwable t) {
+                        btnCheckout.setEnabled(true);
+                        showError("Connection error: " + t.getMessage());
+                    }
+                });
+    }
+
+    private void showOrderConfirmed(OrderResponse order) {
+        new AlertDialog.Builder(this)
+                .setTitle("Order confirmed")
+                .setMessage(String.format(Locale.getDefault(),
+                        "Order #%d for %s\nTotal: %.2f EUR\n\nThank you for your purchase!",
+                        order.getId(), order.getUsername(), order.getTotal()))
+                .setPositiveButton("OK", (dialog, which) -> finish())
+                .setCancelable(false)
+                .show();
+    }
+
+    private void showError(String message) {
+        new AlertDialog.Builder(this)
+                .setTitle("Checkout error")
+                .setMessage(message)
+                .setPositiveButton("OK", null)
+                .show();
+    }
+
+    private String readErrorMessage(Response<?> response) {
+        try {
+            if (response.errorBody() != null) {
+                JSONObject json = new JSONObject(response.errorBody().string());
+                return json.optString("message", "Unknown error");
+            }
+        } catch (Exception ignored) {
+        }
+        return "Unknown error";
     }
 }
