@@ -14,11 +14,27 @@
         android:paddingTop="24dp"
         android:paddingBottom="8dp" />
 
-    <Button
-        android:id="@+id/btnViewCart"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="View Cart" />
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnViewCart"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="View Cart" />
+
+        <Button
+            android:id="@+id/btnManageProducts"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="Manage Products" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/txtStatus"

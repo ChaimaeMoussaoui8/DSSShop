@@ -30,6 +30,10 @@
             android:name=".CartActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".AdminActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

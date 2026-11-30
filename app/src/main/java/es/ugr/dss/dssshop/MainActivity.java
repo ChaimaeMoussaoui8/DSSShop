@@ -38,10 +38,21 @@ public class MainActivity extends AppCompatActivity {
         btnViewCart.setOnClickListener(v ->
                 startActivity(new Intent(this, CartActivity.class)));
 
+        Button btnManageProducts = findViewById(R.id.btnManageProducts);
+        btnManageProducts.setOnClickListener(v ->
+                startActivity(new Intent(this, AdminActivity.class)));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         loadProducts();
     }
 
     private void loadProducts() {
+        txtStatus.setVisibility(View.VISIBLE);
+        txtStatus.setText("Loading products...");
+
         ApiClient.getProductApi()
                 .getProducts()
                 .enqueue(new Callback<List<Product>>() {
@@ -57,6 +68,7 @@ public class MainActivity extends AppCompatActivity {
 
                         if (products == null || products.isEmpty()) {
                             txtStatus.setText("No products found");
+                            recyclerProducts.setAdapter(null);
                             return;
                         }
 
