@@ -1,10 +1,13 @@
 package es.ugr.dss.dssshop;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -45,12 +48,24 @@ public class MainActivity extends AppCompatActivity {
         Button btnOpenMap = findViewById(R.id.btnOpenMap);
         btnOpenMap.setOnClickListener(v ->
                 startActivity(new Intent(this, MapsActivity.class)));
+
+        Button btnWebCatalog = findViewById(R.id.btnWebCatalog);
+        btnWebCatalog.setOnClickListener(v -> openWebCatalog());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         loadProducts();
+    }
+
+    private void openWebCatalog() {
+        Uri uri = Uri.parse(ApiClient.BASE_URL + "products");
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "No browser available", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void loadProducts() {

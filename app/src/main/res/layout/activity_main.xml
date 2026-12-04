@@ -36,11 +36,27 @@
             android:text="Manage Products" />
     </LinearLayout>
 
-    <Button
-        android:id="@+id/btnOpenMap"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Warehouses Map" />
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnOpenMap"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="Warehouses Map" />
+
+        <Button
+            android:id="@+id/btnWebCatalog"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="Web Catalog" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/txtStatus"
